@@ -1,0 +1,157 @@
+   1               /DIGITAL 8-12-U
+   2               /PLOT SUBROUTINE
+   3               /CALLING SEQUENCE
+   4               
+   5               /    C(AC)=-1;  INITIALIZE
+   6               /    C(AC)= 0;  PLOT WITH PEN DOWN
+   7               /    C(AC)= 1; PLOT WITH PEN UP
+   8               /      JMS PLOTX
+   9               /      X CO-ORDINATE (IN STEPS) (RETURN IF AC=-1)
+  10               /      Y CO-ORDINATE (IN STEPS)
+  11               *200
+  12 000200  0000  PLOTX,  0
+  13 000201  7510          SPA             /MOVE THE PEN?
+  14 000202  5220          JMP PLOTA               /NO: CONTINUE
+  15 000203  1361          TAD PLOTPN              /ADD PEN STATUS
+  16 000204  7112          CLL RTR
+  17 000205  7710          SPA CLA         /ANY CHANGE?
+  18 000206  5227          JMP PLOT1               /NO: CONTINUE
+  19 000207  7620          SNL CLA
+  20 000210  5214          JMP .+4         /LOWER THE PEN
+  21 000211  3361          DCA PLOTPN              /RAISE THE PEN
+  22 000212  6504          PLPU
+  23 000213  5216          JMP .+3
+  24 000214  2361          ISZ PLOTPN              /LOWER THE PEN
+  25 000215  6524          PLPD
+  26 000216  4370          JMS PLOTWT              /WAIT FOR FLAG
+  27 000217  5227          JMP PLOT1               /CONTINUE
+  28 000220  7200  PLOTA,  CLA
+  29 000221  6504          PLPU            /RAISE THE PEN
+  30 000222  3361          DCA PLOTPN
+  31 000223  3362          DCA PLOTNX              /0 TO X CO-ORDINATE
+  32 000224  3363          DCA PLOTNY              /0 TO Y CO-ORDINATE
+  33 000225  4370          JMS PLOTWT
+  34 000226  5600          JMP I PLOTX
+  35               
+  36               /DIGITAL 8-12-U
+  37               /PAGE 2
+  38               /PICK UP ARGUMENTS
+  39               
+  40 000227  1362  PLOT1,  TAD PLOTNX              /FETCH PREVIOUS X CO-ORDINATE
+  41 000230  7141          CIA CLL
+  42 000231  1600          TAD I PLOTX             /FORM NX-NPX
+  43 000232  7420          SNL             /L=0: NX<NPX
+  44 000233  7041          CIA
+  45 000234  3364          DCA PLOTDX              /ABSOLUTE VALUE OF DIFFERENCE
+  46 000235  7004          RAL
+  47 000236  3367          DCA PLOTMV              /SAVE SIGN BIT
+  48 000237  1600          TAD I PLOTX             /SET NEW
+  49 000240  3362          DCA PLOTNX              /PREVIOUS X
+  50 000241  2200          ISZ PLOTX               /INCREMENT POINTER
+  51 000242  1363          TAD PLOTNY              /FETCH PREVIOUS Y CO-ORDINATE
+  52 000243  7141          CIA CLL
+  53 000244  1600          TAD I PLOTX             /FORM NY-NPY
+  54 000245  7420          SNL             /<=0: NPY<NY
+  55 000246  7041          CIA
+  56 000247  3365          DCA PLOTDY              /ABSOLUTE VALUE OF DIFFERENCE
+  57 000250  1367          TAD PLOTMV              /SAVE SIGN BIT
+  58 000251  7004          RAL             /BIT 10(1)= DRUM-DOWN(POSITIVE)
+  59 000252  3367          DCA PLOTMV              /BIT 11(1)=PEN-LEFT (POSITIVE)
+  60 000253  1600          TAD I PLOTX             /SET NEW
+  61 000254  3363          DCA PLOTNY              /PREVIOUS Y
+  62 000255  2200          ISZ PLOTX               /INCREMENT POINTER
+  63 000256  1364          TAD PLOTDX
+  64 000257  7141          CIA CLL
+  65 000260  1365          TAD PLOTDY
+  66 000261  7620          SNL CLA         /L=0: DELTA Y < DELTA X
+  67 000262  5275          JMP PLOT2
+  68 000263  1364          TAD PLOTDX              /REVERSE NUMBERS
+  69 000264  3366          DCA PLOTNA
+  70 000265  1365          TAD PLOTDY
+  71 000266  3364          DCA PLOTDX
+  72 000267  1366          TAD PLOTNA
+  73 000270  3365          DCA PLOTDY
+  74 000271  7001          IAC             /SET MAJOR MOTION
+  75 000272  0367          AND PLOTMV              /INSTRUCTION
+  76 000273  1342          TAD PLOTT1
+  77 000274  5300          JMP .+4
+  78               
+  79               /DIGITAL 8-12-U
+  80               /PAGE 3
+  81               
+  82 000275  1367  PLOT2,  TAD PLOTMV
+  83 000276  7110          CLL RAR
+  84 000277  1345          TAD PLOTT2
+  85 000300  3366          DCA PLOTNA
+  86 000301  1766          TAD I PLOTNA
+  87 000302  3340          DCA PLOT4
+  88 000303  1367          TAD PLOTMV              /SET COMBINED MOTION
+  89 000304  1350          TAD PLOTT3
+  90 000305  3367          DCA PLOTMV
+  91 000306  1767          TAD I PLOTMV
+  92 000307  3331          DCA PLOTDB
+  93 000310  1364          TAD PLOTDX
+  94 000311  7110          CLL RAR
+  95 000312  3366          DCA PLOTNA
+  96 000313  1364          TAD PLOTDX
+  97 000314  7040          CMA
+  98 000315  3367          DCA PLOTMV
+  99 000316  2367  PLOT3,  ISZ PLOTMV
+ 100 000317  7410          SKP
+ 101 000320  5600          JMP I PLOTX             /ALL DONE
+ 102 000321  1366          TAD PLOTNA
+ 103 000322  1365          TAD PLOTDY
+ 104 000323  3366          DCA PLOTNA
+ 105 000324  1366          TAD PLOTNA
+ 106 000325  7140          CMA CLL
+ 107 000326  1364          TAD PLOTDX
+ 108 000327  7630          SZL CLA
+ 109 000330  5340          JMP PLOT4               /SINGLE MOTION
+ 110 000331  0000  PLOTDB, 0               /COMBINED MOTION
+ 111 000332  1364          TAD PLOTDX
+ 112 000333  7041          CIA
+ 113 000334  1366          TAD PLOTNA
+ 114 000335  3366          DCA PLOTNA
+ 115 000336  4370          JMS PLOTWT
+ 116 000337  5316          JMP PLOT3
+ 117               
+ 118 000340  0000  PLOT4,  0
+ 119 000341  5336          JMP .-3
+ 120               
+ 121 000342  0343  PLOTT1, .+1
+ 122 000343  6511          PLPR            /PEN-RIGHT
+ 123 000344  6521          PLPL            /PEN-LEFT
+ 124 000345  0346  PLOTT2, .+1
+ 125 000346  6512          PLDU            /DRUM-UP
+ 126 000347  6514          PLDD            /DRUM-DOWN
+ 127 000350  0351  PLOTT3, .+1
+ 128 000351  6513          PLDU PLPR               /UP-RIGHT
+ 129                       PLUD PLPL               /UP-LEFT
+undefined       	   ^
+     000352  7777  
+ 130 000353  6515          PLDD PLPR               /DOWN-RIGHT
+ 131 000354  4355          JMS .+1         /DOWN-LEFT
+ 132 000355  0000          0
+ 133 000356  6514          PLDD
+ 134 000357  6521          PLPL
+ 135 000360  5755          JMP I .-3
+ 136               
+ 137               /DIGITAL 8-12-U
+ 138               /PAGE 4
+ 139               
+ 140 000361  0000  PLOTPN, 0
+ 141 000362  0000  PLOTNX, 0
+ 142 000363  0000  PLOTNY, 0
+ 143 000364  0000  PLOTDX, 0
+ 144 000365  0000  PLOTDY, 0
+ 145 000366  0000  PLOTNA, 0
+ 146 000367  0000  PLOTMV, 0
+ 147               
+ 148 000370  0000  PLOTWT, 0
+ 149 000371  6501          PLSF            /WAIT FOR DONE FLAG
+ 150 000372  5371          JMP .-1         /NOT YET
+ 151 000373  6502          PLCF            /CLEAR FLAG
+ 152 000374  5770          JMP I PLOTWT            /EXIT
+ 153               
+ 154               PAUSE
+ 155               $
