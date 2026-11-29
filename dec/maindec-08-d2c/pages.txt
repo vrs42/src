@@ -1,0 +1,161 @@
+=== 1
+IDENTIFICATION
+Product Code: MAINDEC-08-D2CA-D
+Product Name: PDP-8 Teletype Punch Test
+Date Created: May 5, 1965
+Maintainer: Diagnostic Group
+Author: R. Green
+Previous Code: MAINDEC 812
+PDP-8 LIBRARY
+=== 2
+=== 3
+MAINDEC-08-D2CA-D
+1. ABSTRACT
+MAINDEC-08-D2CA punches a test tape in a predetermined pattern. The tape passes directly
+from the Teletype punch to the Teletype reader, which checks the pattern for accuracy.
+2. REQUIREMENTS
+Storage
+MAINDEC-08-D2CA occupies storage location 0020-0111. In addition, it uses location
+0001 for an interrupt return. The RIM Loader must be in memory in locations 7756-7776.
+Equipment
+Standard PDP-8 with Teletype Model 33 Keyboard/Printer, including Teletype punch and
+reader.
+3. USAGE
+3.1 Loading
+The RIM Loader must be in memory.
+Set the Teletype to ON LINE and turn reader off. Place MAINDEC-08-D2CA RIM tape
+in the Teletype reader.
+Set SWITCH REGISTER to 7756; press LOAD ADDRESS, then START.
+Turn on reader.
+When program has been read in, turn off reader, and remove program tape.
+3.2 Switch Settings
+SW0 Down Punch leader of 377's.
+Up Punch pattern 0-377.
+3.3 Start-up and/or Entry
+After program has been read in, set SWITCH REGISTER to 0020.
+Press LOAD ADDRESS.
+Make sure that SW0 is down (off). Press START.
+When sufficient leader has been punched, place the free end of the tape in the reader
+(do not tear it off!) so that the first character read will be a 377.
+Turn on the reader.
+Set SW0 up (on). This will cause the program to punch the test sequence.
+1
+=== 4
+MAINDEC-08-D2CA-D
+The program will run continuously until an error occurs or until the operator stops the com-
+puter. There is no final halt.
+3.4 Errors in Usage
+C(MA) Error Cause of Error
+0050 E1 Input from reader did not cause an interrupt. Possible difficulties;
+incorrect execution of ION; no signal from reader; trouble in the
+interrupt system.
+0052 E2 The interrupt occurred before the instructions following the ION
+was executed. Probable trouble in the interrupt system.
+0074 E3 The character read from tape is not what it should have been. The
+AC displays the character read.
+0077 E3A After the previous halt, this halt allows the operator to see what
+the proper character is. The correct code is displayed in the AC
+light.
+There are no other stops in the program.
+3.5 Recovery from Such Errors
+Error Recovery Procedure
+E1, E2 If either of these errors occurs, perform Instruction Test 2A of MAINDEC to deter-
+mine the cause of the trouble.
+E3 Record the C(AC). Press CONTINUE to reach the next halt.
+E3A Record the C(AC). Compare with the C(AC) from the previous halt to determine
+whether information was dropped or spuriously introduced in punching. Check
+the tape itself for the erroneous character. To restart the test, turn off the
+reader; remove the tape.
+1. Set SW0 down (off).
+2. Press CONTINUE.
+The test will begin again, punching leader. Follow the start-up procedure from
+this point. (See paragraph 3.3)
+2
+=== 5
+MAINDEC-08-D2CA-D
+4. DESCRIPTION
+4.1 Discussion
+Under the control of SW0, MAINDEC-08-D2CA tests the performance of the Teletype punch.
+With SW0 down, the program punches the code 377 to provide a leader section consisting of all holes.
+As this is being punched, the operator takes the free end of the tape, places it in the Teletype reader,
+and turns the reader on. He then sets SW0 up, causing the program to punch the code sequence 000-
+377, repeating this as long as desired.
+As soon as the first nonleader character is read, the program begins checking the tape for
+the accuracy of the punching. After each line is read, the interrupt is enabled to test its operation.
+If this is satisfactory, the character is checked. If an error occurs, the incorrect code is displayed in
+the AC and the program halts. An immediately succeeding halt displays the correct code in the AC.
+If an incorrect character is encountered, the operator must restart the program. A new
+leader will be punched.
+4.2 Examples and/or Applications
+In addition to checking the accuracy of the punch, MAINDEC-08-D2CA can be used to
+observe other operations of the punch and reader, as explained below.
+The tape drive mechanism in the punch can be checked by allowing the program to punch a
+few feet of leader. Examine the resulting tape for correct spacing between lines. If the tape is not
+advancing properly, the spacing will be irregular, or adjacent characters may overlap, resulting in
+extra large or odd shaped holes.
+The reader's ability to scan a tape containing all holes can be observed by placing the
+length of leader in the reader. If it drops a bit in any line, it will automatically begin checking the
+tape for a pattern; this will show up immediately as an error, and the program will stop at error E3.
+Dropped bits will show as 0's in the AC.
+5. METHODS
+When the program starts, the link is set to 1. As long as the reader sees nothing but 377
+codes, the link remains set. When the first pattern character appears, the link is cleared, and from
+then on the program will check every character for accuracy.
+6. EXECUTION TIME
+The program runs continuously until an error is encountered or until the operator stops the
+computer.
+3
+=== 6
+MAINDEC-08-D2CA-D
+7. PROGRAM LISTING
+@lst6.txt
+=== 7
+MAINDEC-08-D2CA-D
+@lst7.txt
+CTAB 0110
+E1 0050
+E2 0052
+E3 0075
+E3A 0100
+FLAGS 0030
+INIT 0020
+PCT 0106
+PPAT 0041
+PUNCH 0027
+PUN1 0036
+RCT 0107
+READ 0045
+R2 0053
+R3 0064
+TEM 0105
+5
+=== 8 diagram
+MAINDEC-08-D2CA-D
+8. DIAGRAM
+8.1 Flow Chart
+START 0020
+INITIALIZE: CLEAR COUNTERS, FLAGS SET UP INTERRUPT SET LINK = 1
+C(SR) C(AC)
+7777 C(AC)
+=0 WHAT IS C(AC0) ?
+PUNCH CHAR.
+=1
+GET NEXT CHAR.
+=1
+TSF IS FLAG SET ? YES C(SR) C(AC) WHAT IS C(AC0) ? =0
+NO
+NO KSF IS FLAG SET ?
+READ CHAR. & STORE
+YES
+IS CHAR. CODE = 377 ? NO CLEAR LINK (INSURES CHECKING)
+ENABLE INTERRUPT
+YES
+DOES INTERRUPT OCCUR ? NO E1 HLT
+YES
+WHAT IS C(L) ? =0 IS CHAR. CORRECT ? NO E3 HLT
+WAS CLA CMA EXECUTES ? NO E2 HLT
+=1
+YES INCREMENT COUNT & GO ON CORRECT CHAR AC
+YES
+E3A HLT
+6

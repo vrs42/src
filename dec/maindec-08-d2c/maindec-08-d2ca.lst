@@ -1,0 +1,65 @@
+   1               /MAINDEC-08-D2CA:       PDP-8 TELETYPE PUNCH TEST
+   2               *20
+   3 000020  6032  INIT,   KCC                     /INITIALIZE COUNTERS AND STUFF
+   4 000021  7120          STL                     /LEADER SIGNAL
+   5 000022  3106          DCA PCT
+   6 000023  3107          DCA RCT
+   7 000024  1110          TAD CTAB                /INITIALIZE INTERRUPT TEST
+   8 000025  3001          DCA 1
+   9 000026  7240          CLA CMA
+  10 000027  6046  PUNCH,  TLS
+  11 000030  6041  FLAGS,  TSF                     /PUNCH FLAG
+  12 000031  5033          JMP .+2
+  13 000032  5036          JMP PUN1
+  14 000033  6031          KSF                     /READER FLAG
+  15 000034  5030          JMP FLAGS
+  16 000035  5045          JMP READ
+  17               
+  18 000036  7604  PUN1,   LAS                     /TEST SW(0)
+  19 000037  7700          SMA CLA
+  20 000040  5026          JMP PUNCH-1             /IF SW(0)=0, PUNCH LEADER
+  21 000041  1106  PPAT,   TAD PCT                 /OTHERWISE, PUNCH PATTERN
+  22 000042  2106          ISZ PCT
+  23 000043  5027          JMP PUNCH
+  24 000044  5027          JMP PUNCH
+  25 000045  7200  READ,   CLA
+  26 000046  6001          ION                     /TEST INTERRUPT
+  27 000047  7240          CLA CMA                 /PUTS 7777 IN AC
+  28 000050  7402  E1,     HLT                     /ERROR: INPUT DID NOT CAUSE AN I
+  29 000051  7450          SNA                     /WAS A TAD EXECUTED?
+  30 000052  7402  E2,     HLT                     /ERROR: NO, IT WASN'T.
+  31               
+  32 000053  6036  R2,     KRB                     /YES, IT WAS. READ BUFFER
+  33 000054  3105          DCA TEM                 /AND STORE CHARACTER
+  34 000055  1111          TAD CTAB+1              /TEST FOR 377 CHARACTER.
+  35 000056  1105          TAD TEM
+  36 000057  7040          CMA
+  37 000060  7640          SZA CLA                 /IS IT 377?
+  38 000061  7100          CLL                     /NO. CLEAR LEADER SIGNAL
+  39 000062  7430          SZL                     /YES. IS IT LEADER?
+  40 000063  5030          JMP FLAGS               /YES. GO WAIT FOR NEXT.
+  41 000064  1107  R3,     TAD RCT                 /COMPARISON TEST.
+  42 000065  0112          AND CTAB+2              /KEEP 8 BITS OF C(RCT)
+  43 000066  2107          ISZ RCT                 /INCREMENT READER COUNT
+  44 000067  7000          NOP
+  45 000070  7161          CIA STL                 /COMPLEMENT READER COUNT
+  46 000071  1105          TAD TEM
+  47 000072  7650          SNA CLA                 /IS C(TEM)-C(RCT)=0?
+  48 000073  5030          JMP FLAGS               /YES. CHARACTER IS OK.
+  49 000074  1105          TAD TEM                 /NO, CHARACTER IS WRONG.
+  50 000075  7402  E3,     HLT                     /ERROR: AC CONTAINS CHAR. READ
+  51 000076  7360          CLA CMA STL
+  52 000077  1107          TAD RCT
+  53 000100  7402  E3A,    HLT                     /AC CONTAINS CORRECT CHARACTER
+  54 000101  7604          LAS                     /FIND OUT WHAT
+  55 000102  7510          SPA                     /TO DO?
+  56 000103  5030          JMP FLAGS               /CONTINUE
+  57 000104  5020          JMP INIT                /START OVER
+  58               
+  59 000105  0000  TEM,    0
+  60 000106  0000  PCT,    0                       /PUNCH CHARACTER COUNT
+  61 000107  0000  RCT,    0                       /READ CHARACTER COUNT
+  62 000110  5051  CTAB,   JMP E1+1                /INTERRUPT RETURN
+  63 000111  7400          7400                    /COMPLEMENT OF 377 FOR TEST.
+  64 000112  0377          377                     /8 - BIT MASK
+  65               $
