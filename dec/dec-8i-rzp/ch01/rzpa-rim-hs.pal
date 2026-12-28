@@ -1,0 +1,25 @@
+RCF=6014
+/RIM LOADER, HIGH-SPEED VERSION (DEC-8I-RZPA-D SECTION 1.6.2)
+*7756
+BEG,	RCF		/clear flag and fetch char.
+	RSF		/skip if flag = 1
+	JMP .-1		/wait for fetching to be done
+	RCC		/put char.in AC; fetch another
+	CLL RTL		/rotate channel 8 to
+	RTL		/bit 0 of AC
+	SPA		/was it set (leader-trailer)?
+	JMP TEMP-2		/yes - leader trailer
+	RTL		/no - rotate channel 7 to link
+	RSF		/character fetched yet?
+	JMP .-1		/no - wait for it
+	RCC		/yes - add it to AC; fetch
+/another
+	SNL		/is 12-bit word in AC an
+/address?
+	DCA I TEMP		/no - store in last stored
+/address
+	DCA TEMP		/yes - store new address
+	JMP BEG+1		/get next word
+TEMP,	0		/temporary storage
+/start of binary loader
+$
