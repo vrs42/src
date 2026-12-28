@@ -1,0 +1,60 @@
+DEC-08-UDTFA-A  TC01-TU55 DECtape formatter (TOG-8), = DEC-08-EUFB + TC01-TT-4
+
+What the PDF is
+  dec-08-udtfa-a-d.pdf is the DEC-08-EUFB document: the write-up (pages 1-11), the
+  PAL10/3 V141 listing of 15-MAY-70 (pages 13-56, listing pages 2 to 43, with 10-1
+  and 19-1 as overflow pages; page 22 is printed sideways), the symbol table (57-58)
+  and Field Service tech tip TC01-TT-4 (page 59), which gives the patch that turns
+  EUFB into UDTFA-A. Listing page 1 is not in the scan (PDF page 12 is blank).
+
+Files
+  dec-08-eufb.pa          the EUFB source as printed (typed page by page from the scan)
+  dec-08-eufb.lst/.bin    pal output ("pal -l dec-08-eufb.pa")
+  dec-08-udtfa-a.pal      the same source with the TC01-TT-4 patch written in as source
+  dec-08-udtfa-a.lst/.bin pal output of the .pal
+  tc01-tt-4.diff          the difference between the two sources
+  dec-08-udtfa-a-d.pdf    the PDF with a new text layer on the listing pages
+
+How it was made
+  The only seed was Vince's disassembly (foo.pal, generated labels and no comments),
+  so the whole listing was transcribed from the print: tesseract gave a draft with
+  columns measured from word positions, every page was then read against the image
+  and corrected, and the symbol table (pages 57-58) was typed to check the names.
+
+  Binary check:
+  - dec-08-eufb.pa assembles to exactly the words of dec-08-eufb-pb (1194 words, all
+    equal), with no errors or warnings.
+  - dec-08-udtfa-a.pal assembles to exactly the words of dec-08-udtfa-a-pb (1199
+    words, all equal), i.e. EUFB with 1633 changed from 1161 to 4360 and the new
+    words 1760-1764 = 0000 1166 3512 1161 5760, as TC01-TT-4 lists them.
+  The .bin files are not byte-identical to the -pb tapes (different origin records
+  and leader), but every loaded word is the same.
+
+  The patch is written as a small subroutine TT4 at 1760 (called in place of
+  "TAD DT0210" at 1633). The label TT4 and its comments are mine; DEC's own UDTFA-A
+  source is not available, so its names may differ.
+
+Points worth knowing
+  - Listing page 1 is missing, so the first source line is reconstructed from the page
+    header ("/DEC-08-EUFB<tab><tab>PDP-8 DECTAPE FORMATTER", PAL10 uses the first line
+    as the title). Anything else that may have been on page 1 is unknown.
+  - Each new listing page starts at a form feed in the source; the two overflow pages
+    (10-1, 19-1) are continuations, not form feeds.
+  - The source mixes operand columns: most operands are at column 14 (three spaces
+    after the op), some at 16 (tab), and "JMP I"-style lines vary between "JMP I X",
+    "JMP I<tab>X" and "JMP  I X". Columns were measured from the scan for every line.
+  - Blank lines were counted from the line spacing on the scan; the tesseract line
+    count of each page agrees with the transcription on every page.
+  - This printer shows ":" much like "!", "+" like a small dot and "=" like a block;
+    they are typed as : + =. In two messages the printer shows "(" and ")" for the
+    6-bit codes 33 and 35 ("/?(", "/O)"); typed as printed.
+  - Doubtful readings: "/BLOCKS GIVING BLOCKS-1,....,?" (the run of commas/dots),
+    "/NOTE ,,,,,,,THIS MUST BE..." (seven commas), "/HAS BEN PROCESSED????????????"
+    (twelve question marks), "/CLEAR AC IF COME THRU LOC IT".
+  - PAUSE (page 21) is accepted by pal.c and generates nothing.
+
+Text layer
+  Listing pages (PDF pages 13-56) carry the exact listing text, one row per printed
+  row, placed on tesseract's row boxes. Page 13 (faint address column) has ten rows
+  placed without a matching tesseract row. The write-up, symbol table and tech tip
+  pages keep their original text.

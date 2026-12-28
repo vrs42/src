@@ -1,0 +1,36 @@
+digital-8-24-u  Unsigned Decimal Print, Double Precision (UDPRNT)
+Source: line-printer listings in the PDF. No binary tape exists.
+The PDF holds doc pages 1-2 twice (PDF pages 3-6); listings are on PDF 4/6, 7-9,
+symbol table and test run on PDF 10.
+
+Two separate assemblies are printed:
+
+digital-8-24-u.pa  UDPRNT itself, origin 0200, 73 words. pal.c assembles it to
+  every printed word (0 mismatches); no .pal needed. Symbol table matches.
+
+digital-8-24-u-check.pa  "CHECK OUTB PROGRAM", origin 0200, 82 words.
+  It is MACRO-8 source (DEFINE DBLADD/DSHFT/DMOVE, DUBL, literals) and uses
+  TYCR, TYSP and UDPRNT from other assemblies, so pal.c cannot assemble it as
+  printed. digital-8-24-u-check.pal:
+    - macro definitions commented out, each call expanded inline (the call
+      kept as a comment);
+    - DUBL n written as two words;
+    - TYCR=617, TYSP=627, UDPRNT=400 defined, read from the link words at
+      0375-0377. (TYCR/TYSP are Digital-8-19-U's 0217/0227 moved up 400.)
+  pal.c generates the literals and off-page links itself (it prints "off page"
+  warnings for the three links) and matches all 82 printed words, including
+  the link/literal area 0373-0377.
+
+Readings kept as printed:
+- The DBLADD definition line is cut off at the right margin ("... TAD B; DCAA");
+  it should end "DCA A>". The expansions in the listing confirm DCA A.
+- 0211/0212: "TOP, PRINT;" then "DNUMB" on its own line (as printed).
+- 0305 "TEMP," has a stray dot after the comma in the print.
+- "/ICODE  FOR DIGITS" at 0257, and the powers-of-ten comments sit on the
+  first (high) word of each pair, as printed.
+
+The test run on doc page 6 was typed from the image; its last line shows the
+24-bit wrap (13222784 etc.).
+
+Comparison with the existing src/dec/digital-8-24-u/digital-8-24-u-pa
+(UDPRNT only): all 73 words agree. The check program was not in the repo.

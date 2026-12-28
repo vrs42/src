@@ -1,0 +1,34 @@
+DIGITAL-8-35-S  680 Character Assembly Routines (-A: 5 bit, -B: 8 bit)
+
+Files
+  digital-8-35-s-pa1, -pa2   the site's sources, unchanged
+  digital-8-35-s-a.pal       -pa1 made to cross-assemble (see below)
+  digital-8-35-s-b.pal       -pa2 made to cross-assemble (see below)
+  *.lst/.bin                 pal output of the .pal files; the site has no binaries
+  digital-8-35-s-d1.pdf      Digital-8-35-S-A document, new text layer on listing pages 9-14
+  digital-8-35-s-d2.pdf      Digital-8-35-S-B document, new text layer on listing pages 10-15
+
+Check
+  Every word of both assemblies was compared with the octal in the printed listings
+  (-A: 0145-0176 and 5200-5575; -B: 0126-0144 and 3000-3354). After the changes
+  below, all words agree.
+
+What the .pal files change
+  - Both -pa files end with a form feed and paper-tape junk ("*U*!5!,A", "*U*>34G")
+    and have no "$". The junk is removed and "$" added.
+  - -A: "T5K9C, JMP T5CM10" is a page-0 constant that the program copies into its own
+    page and executes there. PAL-III assembled it as 5361 (JMP to 5361 as seen from
+    page 5200); pal.c instead makes a page-0 link and assembles 5777. The .pal writes
+    it as "T5CM10&177+5200", which gives 5361 as in the listing.
+  - -B: T5SIR (the 5-bit routine's entry, defined only in -A) is undefined in -B.
+    The printed -B listing nevertheless shows 3377 for "T5SIR" at 3351. The .pal
+    defines T5SIR=3377 so the binary matches the listing; when -A and -B are used
+    together the real value is "JMS I Z T5SIN" from -A.
+
+Points worth knowing
+  - PDF page 9 of the -B document is a symbol table from a different program
+    (CARRET, CLRFLG, ...). The -B listing starts on page 10.
+  - The old text layer of -B pages 10, 12, 14 and 18 was OCR of an upside-down image;
+    the page images themselves are upright.
+  - In -A, the word at 5566 is printed with a smudged last digit; the source's 7760
+    fits.

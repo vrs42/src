@@ -1,0 +1,58 @@
+MAINDEC-08-DIRXA-C  RX8/RX01 Diagnostic (PAL10 V142A, 9-JUN-76)
+
+Files
+  maindec-08-dirxa-c.pa       source as printed in maindec-08-dirxa-c-d.pdf (sheets 29-90).
+                              It assembles with pal.c as it is, so there is no separate .pal.
+  maindec-08-dirxa-c.lst/.bin pal output ("pal -l maindec-08-dirxa-c.pa")
+  maindec-08-dirxa-c-d.pdf    the listing PDF with a new text layer (see below)
+  comment-changes.txt         lines whose comment differs from -D (see below)
+  from-dirxa-d.diff           full diff from the -D source, whitespace ignored
+
+How it was made
+  Built from the -D source (maindec-08-dirxa-d.pal), page by page against the -C print.
+  The listing has PAL10 line numbers, which made it possible to check every page exactly:
+  the number of lines typed (blank lines and comment lines included) must end on the
+  printed line number of the page's last line. PAL10 gives each literal word dumped at
+  PAGE/FIELD its own line number and prints the PAGE line itself unnumbered, so the
+  offset between source line and printed line grows at each literal dump. One oddity:
+  the second word of "MDASH; JMP TAB31" (printed line 5891) is numbered, while the
+  second word of "-T37; 0" (after line 4020) is not.
+  Column positions were checked with an image-based column checker against the print
+  (tab vs. spaces, comment columns, short star lines).
+
+Binary
+  pal assembles 3973 words with no messages. maindec-08-dirxa-c-pb is a memory dump
+  (it also holds words in places the program never assembles); 3896 of the assembled
+  words equal the dump, and 77 differ. The dump is not from exactly this listing: from
+  0521 on page 0400 the dump's code is 2 words further on than the print (NOMORETESTS is
+  at 0522 in the print, 0524 in the dump), and the page-zero pointers XSCOPE/XSSCOPE,
+  the literals that point into that page (1370, 1756) and a few literals elsewhere
+  (2701, 2773-2774, 3173) differ by the same kind of shift; 0021/0022 hold run-time
+  values in the dump. Every differing word was checked against the octal in the print:
+  in each case the assembly agrees with the print.
+
+Points worth knowing
+  - -C differs from -D in many places: no VT78 support (no VT78CK, CKUNIT, SEL, CHGMSG,
+    MASK/MASK1 - the masks are literals such as (-100-1)), the console package calls
+    are C8INQU/C8SWIT/C8LOOK, the switch assignments differ (SW3/SW4/SW5 where -D uses
+    SW4/SW1/SW2), and a number of labels and routines are laid out differently.
+  - The print's spelling is kept, also in labels: NUREAD (the -D source has NOREAD),
+    XI (the -D source has X1). Misspellings in comments are kept as printed
+    ("INHTBITED", "PARAMATERS", "SUBROUINE", ...).
+  - The print is faint and smeared in places; R/P, E/F, D/O and 0/8 look alike. Labels
+    and instructions are settled by the binary; doubtful comment words were checked at
+    400 dpi, and where the print stays unclear the -D wording was kept.
+  - Columns could not be checked by machine on the message pages (sheets 88-90), where
+    there are few numbered lines; there the -D layout was used.
+
+Comments
+  comment-changes.txt lists the lines (156) whose code is the same as in -D but whose
+  comment differs; from-dirxa-d.diff is the full diff.
+
+PDF
+  The two-listing sheets 29-90 are split, so the PDF has 168 pages instead of 106
+  (listing pages are PDF pages 29-152). The text layer of each listing page is the
+  exact printed text, including the line numbers, placed row by row: rows are found
+  from the line-number column, each page holds 55 rows, and the first line number of
+  each page was checked against an OCR reading of the number column. PDF pages 49-50
+  (field-1 memory map print) and the pages outside the listing keep their original text.

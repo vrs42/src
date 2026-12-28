@@ -1,0 +1,27 @@
+MAINDEC-8E-DHRKB-D (RK8E Drive Control Test) reconstruction notes
+- Listing on PDF pages 25-62 (PAL10 V142, 20-DEC-73, pages 1-1 to 1-73); memory map and
+  symbol table follow. All 3294 listed words verified against pal.c (via maindec-8e-dhrkb.pal),
+  including the off-page link words PAL10 places at the end of each page (shown with ').
+- maindec-8e-dhrkb.pa is exactly as printed. Thirteen lines put a space before +/- ("JMP OVRR3 -4",
+  "GRONK +1", "CHNPOT +1", "TST14 -1", ...), which pal.c treats as OR. Eight of them assemble
+  differently that way, and the shifted links then change the link words at 4300 and 4375-4377.
+  maindec-8e-dhrkb.pal closes up all thirteen and assembles to the printed octal exactly
+  (no extra or missing words, links in the same order as PAL10's).
+- The "ALL KNOWN HALTS" / "BUFFER LOCATION INFORMATION" table at the top assembles at 0200-0223
+  before the *0 origin and is then overwritten by the real code at *200, as in the printed
+  listing. palcheck reports those addresses as "appears twice"; that is expected.
+- 0174 SAVPCT: the symbol table prints a smudged "SAVPCI", but every use in the code reads SAVPCT.
+- 7400 STPCHK: the definition near the end is faded ("S??CHK"); the halt table comment
+  ("BREAK STOP CHECK") and the symbol table give STPCHK.
+- pal.c's symbol dump has 585 symbols; spot checks against the printed table agree.
+- Text strings (ERTX1-8, TEXEND) were checked by re-encoding the printed text; every word matches.
+Text layer (maindec-08-dhrkb-d.pdf):
+- PDF pages 25-64 (listing, memory map, symbol table, trailer) have a new invisible text layer
+  built from this transcription. The memory map page was placed with tools/gridmap.py (row and
+  column positions taken from the ink), because double-struck rows confused the tesseract match.
+- PDF pages 1-24 (the write-up, printed sideways) now have a text layer from a hand
+  transcription; pages 2, 4, 24 and the covers 65-66 are blank. The handwritten operator notes
+  on page 1 ("RK8EDRIV", "RSW 0404", ...) and the pencilled halt addresses on pages 12-13
+  (4122, 4162, 4776) are not included.
+- Known nit: tools/mkpages.py builds its symbol table from labels and NAME=number lines only, so
+  it misses symbols like ACCMP1=JMS I XCOMP1. For DHRKB the symbol pages were built from pal -d.

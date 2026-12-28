@@ -1,0 +1,81 @@
+MAINDEC-12-D0CB  PDP-12 CP TEST III
+==================================
+
+Source
+- maindec-12-d0cb.pa is transcribed from the PAL10 V141 listing
+  (15-OCT-71) in maindec-12-d0cb-d.pdf. It has 3242 lines.
+- Where the listing is in the PDF:
+  - PDF pages 1-4 are the identification page and the program
+    description.
+  - PAGE 1 and 1-1 to 1-59 of the listing: PDF pages 5-64. The source
+    ends with "$" on PDF 64.
+  - PDF 65-66 are memory maps, PDF 67 the symbol table, and PDF 68
+    the summary ("ERRORS DETECTED: 0").
+- The listing has no line numbers, so the source was rebuilt from the
+  scans. Every page was proofread by hand against the scan, and the
+  code was checked word by word against the tape.
+- Most of the program is LINC-mode code. The LINC instructions are not
+  built-in symbols here: the source starts with EXPUNGE and defines
+  every mnemonic with "=" (for example SAE=1440, I=0020). Operands
+  written with a space or tab, such as "SAE 17" or "JMP<tab>.+3",
+  combine by inclusive OR. That is why "JMP .+3" at 4775 gives 7000
+  and "JMP8 .-401" gives 5254. pal.c does the same.
+- The PDP-8 and LINC addresses are the real ones. The code in each
+  1K cell (0000, 2000, 4000) is assembled where it runs.
+- Column layout follows the print:
+  - the label is at column 0 and the instruction at column 8;
+  - an operand written after a tab (such as "I", ".+4" or "TABL") is
+    at column 16;
+  - comments are at column 24 or column 32, varying from block to
+    block as printed;
+  - equates and full-line comments start at column 0.
+  Columns were measured on the scans, with the page skew taken out.
+- Blank lines:
+  - each blank row that can be seen in the print is a blank line;
+  - the normal gap under a page header counts as no blank line, and a
+    wider gap counts as one or more;
+  - blank lines at the bottom of a page cannot be seen at all.
+- Some comment lines use spaces, not a tab, before a field:
+  "/SAE TEST     I=0 ...". These were kept as measured. For
+  "/I=0    B=X" (PAGE 1-16) it is a best guess.
+- The comments in the error halts are kept as printed, even where they
+  don't match the code. For example:
+  - "/SAE SKIPPED IN ERROR AC=7777 MEM=0000 B=14" after "SET+20+15";
+  - "/ADA I A FAILED A=0000 B=0000 AC=0000 B=7,10", where AC is
+    tested against 7777;
+  - "/MQ NOT 5252" on a test of 2525.
+- Typos are kept as printed, for example:
+  - "DESIGNED HALF", "MULTIPLICAN", "EXECTUE";
+  - "/QAC DID NOT CLEARED AC BIT 0";
+  - "/INTERRUPT DECTED S.F. ...";
+  - "/ OR EXTERNAIOUS INTERRUPT OCCURED";
+  - "/ADM FAILED A=5252 B=5252 C= E=7" (the C value is missing).
+- The print uses an odd glyph for "+" in places such as "SET+20+11",
+  "/ADD A JUMP +1" and "/LDA + B FAILED". It is written as "+"
+  everywhere; the tape confirms the code.
+- PAGE 1-53 (PDF 58) has a handwritten note "SINCE BIT 6 = 0" next to
+  "/ENABLE TTY INTERRUPT". It is not part of the source and is left
+  out.
+- The symbol table was transcribed by hand: 91 symbols.
+
+Assembling
+- No .pal is needed. Assemble with:  pal maindec-12-d0cb.pa
+  (no -e: every LINC mnemonic is defined in the source).
+- pal.c reports no errors.
+
+Verification
+- All 2576 assembled words are identical to the tape
+  maindec-12-d0cb-pb. The assembly puts nothing at any address that
+  the tape does not have.
+- All 91 printed symbols agree with the assembly, and the assembly
+  defines no symbol that the printed table lacks.
+- The older tape maindec-12-d0ca-pb is a different revision. It holds
+  2565 words and matches this listing at only 1270 of the 2576
+  addresses, so it was not used.
+
+Text layer
+- maindec-12-d0cb-d.pdf has a regenerated text layer on the listing
+  pages, PDF 5-64, and on the symbol table, PDF 67.
+- The other pages keep their original text layer: the description,
+  the memory maps and the summary.
+- All pages were scanned in landscape, so none needed turning.

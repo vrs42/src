@@ -1,0 +1,48 @@
+dec-s8-lfssa  OS/8 FORTRAN IV Software Support Manual (DEC-S8-LFSSA-A-D), 110 pages.
+
+Listing content
+  The manual reproduces two stretches of the FRTS assembly listing
+  ("/FORTRAN 4 RUNTIME SYSTEM - R.L   PAL8-V8"):
+    PDF pp68-70, 74-78: listing pages 3-11, locations 0000-0577 (page zero, startup and
+                        entry points, interrupt-driven LPT/PTP/PTR/TTY handlers, interrupt
+                        service, HANG/background).
+    PDF pp81-87:        listing pages 78-86, locations 6600-7377 (FPPKG: LPBUF2-4 and the
+                        23-bit floating multiply/divide/add/normalize code).
+  dec-s8-lfssa-frts.pa is these excerpts typed as printed (listing page headers, PDF page
+  numbers and the generated literal-pool lines left out; a comment marks the gap between
+  listing pages 11 and 78). It is not a complete program and does not assemble on its own.
+
+Verification
+  The binary is the FRTS.SV in dec-s8-lrtsa. Those tapes are EPIC format; 8tools epic
+  extracts a 26-block frts.sv from each (included here as dec-s8-lrtsa-a-frts.sv and
+  dec-s8-lrtsa-b-frts.sv). The two images differ in about 2000 words (different builds).
+  The listing matches tape -a (e.g. 0003 LPGET 5165, 0034 ERR 5013, 0040 PC 5313; tape -b
+  has 5166, 5017, 5333).
+  Every printed line's address and word was aligned to the -a image (all 15 pages proofread
+  against the scan). Each source line was then assembled by pal.c at its address, with values
+  for symbols defined outside the excerpts (USRERR, IOERR, MAKCDF, ...) taken from the image:
+  all words agree with tape -a. Page-zero literals ([200, [ALIBMP, ...) were checked against
+  the page-zero literal pool in the image, since pal.c would lay that pool out differently.
+  The printed literal-pool lines (0575-0577, 6773-6777, 7173-7177, 7377) also agree.
+
+Notes on the print
+  Typos kept as printed: "/I FOEMAT FLAG", "/CHEAR CHARACTER BUFFER", "MULTIPLIET",
+  "QUOTINET", "/PICK UO THE OP.", "WORF OF FAC", "SIMILIAR", "DIFFRNCE".
+  Some comments are cut off at the right margin in the print (e.g. "... SOMETIMES ON FOR",
+  "... MUST BE SMAL") and are kept that way.
+  Up-arrow is typed as ^ and left-arrow as _ (as in "<__ERROR__>").
+  Labels with an ambiguous I/1 or O/0 in the print (AL1BMP, AL1, DV1, DVL1, MP12L, MPLP1,
+  SHR1, DVOP1, DVOP2, HCIDF0, AC0) were settled from the later FRTS source (RTSV4.PA, version
+  A0, 1981); all of them use the digit.
+
+Comparison with the V4 source (RTSV4.PA)
+  The comments that look cut off in the print are complete in the source (e.g. "...FETCH
+  POINTER", "...PARENTHESIS ARRAY", "...SOMETIMES ON FOR G FMT"), so the manual's listing was
+  trimmed at the right margin; the .pa keeps them as printed. Every label in the excerpts is
+  in V4 except KBD, NOTTTY, NOTKBD, NOTPTP and MDONE (code that V4 rearranged: the KBD
+  interrupt path, SLU2/SLU3 support, LP error handling, CLROFL/insignificance tests in FFADD).
+  The code itself differs from V4 in those places, as expected for a 1974 V2 listing.
+
+Text layer
+  dec-s8-lfssa-a-d.pdf has a new text layer on the 15 listing pages; other pages keep their
+  original text.

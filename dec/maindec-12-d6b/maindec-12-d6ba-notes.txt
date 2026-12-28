@@ -1,0 +1,68 @@
+MAINDEC-12-D6BA  DIS TEST VERSION 4 (PDP-12 Display Control and Scope Test)
+=========================================================================
+
+Source
+- maindec-12-d6ba.pa is transcribed from the revision A listing
+  (copyright 1969, "/6-7-69").
+- The listing is in the older LAP6-DIAL style:
+  - octal line numbers starting at 0000 (lines 0000-1165, 630 lines);
+  - addresses printed relative to 4000 (the one PMODE line, KRB, shows
+    the absolute 4643);
+  - no page headers.
+- It is on PDF pages 7-17. The scans are rotated, so the pages were
+  turned 90 degrees to read them.
+- PDF 17-18: "0000 ERRORS" and the symbol table.
+- Line numbers in the .pa match the printed ones exactly (pa line =
+  printed octal line + 1).
+- Layout as printed:
+  - labels are followed by a tab (a space in "BHQ2, 10", "Q4EL, 4577",
+    "LNTIME, -1400" and others);
+  - comments are at column 24, so short instructions have two tabs in
+    front of the comment;
+  - a few lines start with a space (" /POINT ...", " *10", " Q4BETA,0",
+    "\t *20", ...).
+- The printer cut every line at 72 characters and continued it on the
+  next printed line. These continuations are not separate source
+  lines, so the .pa has each line whole. Example: "/HAVE TTY OPTIONS
+  BEEN" + "REQUESTED ]".
+- Blurry letters were read from context, e.g. "ENAPLE" is ENABLE. The
+  scan's O looks like Q.
+- Typo kept as printed: "BOTTEM".
+
+maindec-12-d6ba.pal, for pal.c
+- Same as the .pa, with "LMODE" added at the top.
+- Assemble with:  pal -e maindec-12-d6ba.pal
+
+Verification
+- All 63 symbols agree with the printed symbol table.
+- 528 words are assembled (4010-4013, 4020-5117).
+- The tape maindec-12-d6ba-pb is NOT an exact image of this listing.
+  It is a slightly later build:
+  - its CLOCK routine is 4 words longer and uses a stored return jump,
+    as revisions B and C do;
+  - everything from TTYOPT on is therefore 4 words higher on the tape;
+  - its GO routine (after "JMP GO") is different code.
+- Comparing the assembly with the tape, after allowing for that
+  4-word shift (word moved and operand +4):
+  - 510 words agree;
+  - the other 18 words are the CLOCK words 4622-4634 and the GO routine
+    5104-5117. I checked these by eye against the printed octal, and
+    they agree.
+- The tape also holds left-over words that the listing does not
+  assemble (e.g. 4014-4017, 4035-4077, 4357-4377).
+
+Relation to D6BB / D6BC
+- Same program family, with the same TTY option (F freezes the
+  pattern). A's CLOCK and TTYOPT return through "JMP 0" / "STC 0"
+  rather than a stored return jump. Its third display is DIAG (a
+  diagonal line) where B/C have DISPX.
+- The A comment reads in full "/=0 WHEN DOING LN 2 .NE. 0 WHEN DOING
+  LN 1". This explains the odd "/=0 WHEN DOING LN 2 .N" comment pair in
+  B and C: the 72-column line wrap was later copied as if it were two
+  lines.
+
+Text layer
+- maindec-12-d6ba-d.pdf has a regenerated text layer on PDF pages
+  7-18.
+- The wrapped continuations are given as separate text lines, as
+  printed.

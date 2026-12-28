@@ -1,0 +1,78 @@
+MAINDEC-12-D8CD  PDP-12 KW12A CLOCK TEST
+========================================
+
+Source
+- maindec-12-d8cd.pa is transcribed from the PAL10 V141 listing
+  (3-DEC-71 16:33) in maindec-12-d8cd-d.pdf. It has 4395 lines.
+- D8CD is a revision of D8CC (see maindec-12-d8cc). The work started from
+  the D8CC reconstruction, and every page was compared with the D8CD scan
+  (by OCR and by eye) and corrected. The print is much clearer than D8CC's.
+- Where things are in the PDF:
+  - PDF pages 1-8 are the program description (upright, unchanged).
+  - PAGE 1 to 76 of the listing are PDF pages 9-84. PAGE 77 (the error
+    message tables) runs on as 77-1 to 77-29 over PDF 85-114.
+    PDF 115-116 (77-30, 77-31) are the memory bitmap, PDF 117-118
+    (77-32, 77-33) the symbol table, PDF 119 (77-34) the summary
+    (0 errors, 0 links, 3K core used). The listing pages were scanned
+    sideways; PDF 9-119 have been given /Rotate 90.
+  - PDF 120 is blank.
+  - PDF 121-122 are a separate, later listing: "KW12A1", dated
+    18 JULY 1977, a short supplement to the KW12A diagnostic (it checks
+    that in mode 011 event 2 zeroes the clock counter and transfers it
+    to the buffer). It is not part of D8CD and has not been transcribed.
+- Columns follow the print: label at column 0, instruction at column 8,
+  operand at column 16, comments at column 32, except PAGE 50-64
+  (PDF 58-72) where they are at column 40, as printed.
+
+Main differences from D8CC (all as printed)
+- PAGE 1: part number D8CD, "KW-12A", added author "/RAYMOND SHOOP".
+- PAGE 2: "JMP I RETURN" has no comment; "JMP 177" is at column 0;
+  DN47 removed; UP51 added.
+- PAGE 3: KPRE, KENA, KRTE, K0012 and K0015 removed.
+- PAGE 4: new routine CLAR and "CLEAR=JMS CLAR" (I-O power clear by
+  LINC-mode ESF). Most of the old in-line LINC/LDAI/ESF/PDP sequences
+  are replaced by CLEAR, and several tests preset the buffer to 7777
+  instead of 4000.
+- Test order changed: TST33 goes to TST43-54, TST54 to TST34-42, and
+  TST42 to TST55 (JMP I .+1 / TSTnn).
+- PAGE 23: comment-only line "/ OR ECO EM12-55 IS NOT WORKING PROPERLY".
+- PAGE 36: TST51 jumps through UP51 to FD51.
+- PAGE 71: TST94 rewritten (local constant K7300, timer preset from
+  K6000), comment "ECO EM12-00034".
+- PAGE 72: new TST95 (counter incremented by an I-O preset; "ECO
+  EM12-00055"); the pass-complete test is now TST96 (message TST96M);
+  "/SUPRESS PRINTOUT" as printed.
+- Message tables: new TST95M; TST79M text "(RATE BIT 0)" but comment
+  "/(RATE BIT 00)"; EXITB comment "RETURN TO 0176".
+
+Things kept as printed
+- 'TRANSER PRESET COUNT' (PAGE 11), 'CHECK MONTIOR' (PAGE 25), 'SET SET
+  PRE-EVENT FLOP' and two spaces in 'PRE-EVENT  AND' (PAGE 44),
+  'EXIST'S' (PAGE 27), 'CHNNEL' (PAGE 50), '/IF RIGHT SW BIT 2(1)'
+  (PAGE 53), 'INCRMENT' (PAGE 58), '/TO NEXT TAPE' (PAGE 63), '/COMAPRE' (PAGE 68), '/CHEAT MONITOR',
+  '/SAVE SIGNIFICENT PART', 'WHIS WILL SET OVERFLOW' (PAGE 60), 'GENERATE AN
+  PROGRAM I-O POWER CLEAR' (PAGE 4).
+- PAGE 46: the ERROR operand at 2704 is one column to the right
+  ("JMS I" + tab + space), as in D8CC.
+- Message tables: comments differ from the message text in places, as in
+  D8CC (e.g. "/TST59 ..." over text TST58, "I/O" for I\O, "<>" spaced).
+  No blank line between TST28M and TST29M (top of PAGE 77-6).
+
+Printer glyphs
+- "-" prints like "="; "=" is used for "equals", "-" for hyphens and
+  dashes (a judgement). The apostrophe prints like "!". 0 is slashed.
+
+Assembling
+- Plain pal.c, no options, no .pal needed:
+      pal maindec-12-d8cd.pa
+
+Verification
+- All 3924 words on the tape maindec-12-d8cd-pb (0001, 0010, 0020-0166,
+  0176-4765, 5000-5175, 5200-7564) are identical to the assembly.
+- All 325 printed symbols agree with the assembly, name and value.
+
+Text layer
+- maindec-12-d8cd-d.pdf has a regenerated text layer on the listing
+  pages (PDF 9-114), the symbol table (117-118) and the summary (119),
+  placed with tesseract word boxes. The bitmap pages, the description
+  pages and the KW12A1 pages keep their original text.

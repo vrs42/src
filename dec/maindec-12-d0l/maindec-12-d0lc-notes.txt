@@ -1,0 +1,107 @@
+MAINDEC-12-D0LC  FPP-12 TRACE ("FLOATING POINT EXERCISER")
+==========================================================
+
+This is the non-EPM version of MAINDEC-12-D0TA (TRACE-EPM). Much of
+the program matches D0TA, but the code differs in many places.
+
+Source
+- maindec-12-d0lc.pa is transcribed from the DIAL10 V003 listing
+  (6-APR-72) in maindec-12-d0lc-d.pdf. It has 5246 lines.
+- Where the listing is in the PDF:
+  - PDF page 1 is the identification page. PDF pages 2-24 are the
+    program description. There is no change notice.
+  - PAGE 1-146 of the listing: PDF pages 25-188. The continuation
+    pages are 13-1 (PDF 38), 48-1 (74), 65-1 (92), 99-1 to 99-4
+    (127-130), 119-1 to 119-5 (151-155) and 120-1 to 120-6
+    (157-162).
+  - PAGE 146 (PDF 188) is the literal pool that is printed at the end.
+  - PDF 189-190 are memory maps, PDF 191-194 the symbol table, and
+    PDF 195 the summary. PDF 196 is blank.
+  - PAGE 99 (PDF 126) holds only the field 0 page-zero literal pool.
+    PDF 128-130 are memory maps printed in the middle of the listing.
+- The listing has no line numbers, so the source was rebuilt from the
+  scans. Every page was proofread by hand against the scan, and the
+  code was checked word by word against the tape.
+- What is left out of the .pa because it is listing output, not
+  source:
+  - the address and value columns;
+  - the page headers;
+  - the literal pools;
+  - the expansion of the NPAGE macro.
+  The macro is used twice; each use is a single line "NPAGE".
+- Differences in layout from D0TA:
+  - Macro arguments are on lines of their own (for example "LOADO"
+    and then "AREG" on the next line), not "LOADO;  AREG".
+  - The FPP code (PAGE 123-145) has one word per line. Comments start
+    at column 24, or at column 32 where the print puts them there.
+  - PDP-8 code puts the operand at column 16 and the comment at
+    column 32, as in D0TA.
+- Blank lines:
+  - each blank row that can be seen in the print is a blank line;
+  - the normal gap under a page header counts as no blank line, and a
+    wider gap counts as one or more;
+  - blank lines at the bottom of a page cannot be seen at all.
+  The gaps were measured on the scans, not judged by eye.
+- TEXT strings were taken from the tape character by character,
+  including trailing spaces, and match the print.
+- Typos are kept as printed, for example:
+  - "CARRAIGE", "BYBASS", "RETERN", "RIHGT", "DTAT", "FRO FIELD 0";
+  - "EXTENSTION", "EXTENTION", "UNTILL", "MUNUS", "PLUST", "CARRIN";
+  - "/CHANCE AS ROUTINE", "/GAC FRAC LT 0?", "/DEC OR ADDR";
+  - "/COMPLED BLOCK", "OCCURANCE", "COMPLIMENT", "INIATE";
+  - "/CHANGE TO FIELD 1" in KEYCKL, which changes to field 0;
+  - "/WITH -200" on the 7764 word in DPSET1 (the value is -14).
+- Glyphs that are hard to read in this print:
+  - small "-" from "=";
+  - "." from ",";
+  - "O" from "0".
+  In code the tape settles which one it is. In comments, where it
+  doesn't, the choice is a best guess, for example:
+  - "/YES -1 TO CARRY INSERT";
+  - "/12 TO ALSW";
+  - "MQ(N-1)";
+  - "STATE 2-";
+  - "/OFFSET O IN BASE REG TABLE" (last line of DPSET1).
+- "(CLRT -1" is printed with a space before the "-1". DIAL computes
+  CLRT-1, but pal.c reads "CLRT -1" as CLRT OR -1 (7777). The .pa
+  keeps the space; the .pal does not.
+- The page headers take their titles from the source:
+  - "/FLOATING POINT EXERCISER" on PAGE 1 and from PAGE 121;
+  - "SW0 0 ERROR HALT" on PAGE 2-23 (cut off at the left);
+  - "/ FPP FLOWS" on PAGE 24-73;
+  - "...ROUTINES (TR3)" on PAGE 74-99 (cut off at the left);
+  - "FIELD 1" on PAGE 99-1 to 120-6.
+- The symbol table was transcribed by hand: 719 symbols. Four readings
+  were settled by the assembly: ACBIT is 0541, EXTA is 0030, REGEQ is
+  0600 and SPACE is 1200.
+
+maindec-12-d0lc.pal, for pal.c
+- pal.c has no DEFINE, so the three-line DEFINE NPAGE<...> is
+  commented out, and each NPAGE is written out as
+      JMP I   (.+200&7600
+      PAGE
+- "(CLRT -1" is written "(CLRT-1" (see above).
+- Otherwise it is the same as the .pa.
+- Assemble with:  pal -e -l -j maindec-12-d0lc.pal
+  (-j because DIAL packs TEXT without pal.c's padding).
+- pal.c reports 22 "page zero" warnings. They are all for "(" literals
+  in field 1 page 0, which DIAL put in the field 1 page 0 literal pool.
+  The code assembles correctly. pal.c also reports "end of file"
+  because the source has no "$".
+
+Verification
+- All 5119 assembled words, in fields 0 and 1, are identical to the
+  tape maindec-12-d0lc-pb. The assembly puts nothing at any address
+  that the tape does not have.
+- All 719 printed symbols agree with the assembly, and the assembly
+  defines no symbol that the printed table lacks.
+
+Text layer
+- maindec-12-d0lc-d.pdf has a regenerated text layer on the listing
+  pages, PDF 25-188, and on the symbol table pages, PDF 191-194.
+- The other pages keep their original text layer: the description,
+  the memory maps, the summary, and the near-blank pages 38, 74, 92,
+  127, 130 and 155.
+- PDF pages 2, 38, 74, 92, 127, 130, 155 and 196 were scanned sideways
+  and are now turned to landscape. All of them are blank or nearly
+  blank.

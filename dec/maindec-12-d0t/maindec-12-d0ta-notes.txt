@@ -1,0 +1,102 @@
+MAINDEC-12-D0TA  FPP-12 TRACE-EPM ("FLOATING POINT EXERCISER")
+==============================================================
+
+Source
+- maindec-12-d0ta.pa is transcribed from the DIAL10 V003 listing
+  (6-APR-72) in maindec-12-d0ta-d.pdf. It has 5857 lines.
+- Where the listing is in the PDF:
+  - PDF page 1 is the MAINDEC Change Notice (12-D0TA-1). It is the
+    only page meant to be portrait.
+  - PDF page 2 is the identification page, with a handwritten MDCN
+    note. PDF pages 3-24 are the program description.
+  - PAGE 1-180 of the listing: PDF pages 25-213. The continuation
+    pages are 20-1 (PDF 45), 27-1 (53), 58-1 (85), 74-1 (102),
+    109-1 to 109-4 (138-141) and 142-1 (175).
+  - PAGE 181: PDF 214, the literal pool dumped at the end.
+  - PAGE 181-1 and 181-2: PDF 215-216, memory maps.
+  - PAGE 181-3 to 181-7: PDF 217-221, the symbol table and the
+    summary.
+  - PDF 222 is blank.
+- The listing has no line numbers, so the source was rebuilt from the
+  scans. Every page was proofread by hand against the scan, and the
+  code was checked word by word against the tape.
+- What is left out of the .pa because it is listing output, not
+  source:
+  - the address and value columns;
+  - the page headers;
+  - the literal pools printed at the end of each page;
+  - the expansion of the NPAGE macro.
+  The macro is used 4 times; each use is a single line "NPAGE".
+- Column layout follows the print. PDP-8 code puts the operand at
+  column 16 and the comment at column 32. The FPP code on PAGE 148-180
+  puts the operand at column 24 and the comment at column 40.
+- Blank lines:
+  - each blank row that can be seen in the print is a blank line;
+  - the normal gap under a page header counts as no blank line, and a
+    wider gap counts as one or more;
+  - blank lines at the bottom of a page cannot be seen at all.
+  Some TEXT strings are followed by a blank line before their "0"
+  word and some are not; these are kept as printed.
+- TEXT strings were checked against the tape character by character,
+  including trailing spaces.
+- Typos are kept as printed, for example:
+  - "/GET INSTRICTION TEXT";
+  - "/SET CURREND DATA FIELD";
+  - "/STORE INPROGRAM O REG";
+  - "UNPACKES";
+  - "TIME STATE GENERATER";
+  - "COMPLIMENT" (throughout);
+  - "INIATE" (also in the program's own TEXT).
+- Glyphs that are hard to tell apart in this print:
+  - small "-" from "=";
+  - "." from ",";
+  - "+" from "-".
+  In code the tape settles which one it is. In comments, where it
+  doesn't, the choice is a best guess (e.g. "/STORE RETURN -1",
+  "/SR02 = 1 ?").
+- The page headers take their titles from the source:
+  - "/FLOATING POINT EXERCISER" on PAGE 1 and from PAGE 148;
+  - "SW0 0 ERROR HALT" on PAGE 2-20-1 (cut off at the left edge of
+    the scan);
+  - "/ FPP FLOWS";
+  - "...ROUTINES (TR3)" (cut off at the left);
+  - "FIELD 1".
+- The symbol table was transcribed by hand: 853 symbols. Two OCR
+  readings were settled by the assembly: TDATA is 0277, and PS8M (not
+  PSBM).
+
+maindec-12-d0ta.pal, for pal.c
+- pal.c has no DEFINE, so the three-line DEFINE NPAGE<...> is
+  commented out, and each NPAGE is written out as
+      JMP I   (.+200&7600
+      PAGE
+  Otherwise it is the same as the .pa.
+- Assemble with:  pal -e -l -j maindec-12-d0ta.pal
+  (-j because DIAL packs TEXT without pal.c's padding).
+- pal.c reports 24 "page zero" warnings. They are all for "(" literals
+  in field 1 page 0, which DIAL put in the field 1 page 0 literal pool.
+  The code assembles correctly. pal.c also reports "end of file"
+  because the source has no "$".
+
+Verification
+- All 6326 assembled words, in fields 0 and 1, are identical to the
+  tape maindec-12-d0ta-pb.
+- All 853 printed symbols agree with the assembly, and the assembly
+  defines no symbol that the printed table lacks.
+- The change notice (fix: location 362 changed from 2 to 144 octal,
+  for the LA30S altmode code) is NOT applied. Location 0362 is a
+  literal pool word and holds 0002 in both the listing and the tape.
+
+Text layer
+- maindec-12-d0ta-d.pdf has a regenerated text layer on the listing
+  pages, PDF 25-214, and on the symbol table pages, PDF 217-221.
+- The other pages keep their original text layer: the description,
+  the memory maps, and the near-blank continuation pages 85, 102
+  and 141.
+- PDF pages 2, 23, 85, 102, 141, 149 and 222 were scanned sideways
+  and are now turned to landscape. Page 1, the change notice, stays
+  portrait. Turning page 2 leaves its handwritten note sideways.
+- The symbol table layer is placed using the OCR word positions.
+  - 11 symbols that the OCR missed entirely have no text in it.
+  - 5 OCR words that could not be matched to a symbol keep their OCR
+    text.

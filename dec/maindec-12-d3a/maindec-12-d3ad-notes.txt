@@ -1,0 +1,50 @@
+MAINDEC-12-D3AD (PDP-12 register test, model C part 1) reconstruction notes
+- Listing on PDF pages 42-154 (PAL10 V141, 27-AUG-70 2:21; listing pages 1 to 87-1; this
+  listing has no line numbers). All 3760 words assembled by "pal -e" from
+  maindec-12-d3ad.pal match the printed octal. -e is needed for the LINC-mode words.
+- LINC, PDP, AOX, XOA, TAC, TMA, CLR, NOPL, SKPL, LMR, TRC and XFR are ordinary equates at the
+  top of the source, so no LINC assembler is needed.
+- maindec-12-d3ad.pa is as printed. maindec-12-d3ad.pal makes two kinds of change so pal.c
+  can assemble it:
+  * ERROR is a pseudo-op in pal.c, so the program's label ERROR (and its uses) is renamed
+    ERRORX in code fields (85 lines). Comments are untouched.
+  * 19 IOT lines are written "TRC +400", "LMR -10", "XFR -4" and so on. PAL10 adds the
+    space-separated parts (TRC +400 = 6552, TRC -2 = 6150); pal.c ORs them. The .pal joins
+    them ("TRC+400", "LMR-10") to get the printed words.
+- Names checked against the printed symbol table (301 symbols, sort order and values; the
+  table prints ERROR where the .pal has ERRORX):
+  * LC0M (digit zero, 7331) and LCOM (letter O, 6225) are two different labels.
+  * The message at 5643 is TBWAC (not TBNAC); its two uses are TBWAC too.
+  * LDFT0, LIFT0, LGB002, LGM000/LGM001/LGM003/LGM004, KX0010 use the digit zero.
+- Text messages are octal words in the operand column (6-bit codes), not TEXT statements; every
+  word was checked against the printed octal.
+- Judgement calls (none of these affect the assembled words unless stated):
+  * 2504 LINIDT and 3600 LGM000: the octal is hard to read on dark pages; the words (5631, 7355)
+    match the labels' addresses and the symbol table.
+  * 7425 (in the LGM003 message) is ghosted and reads as 6340 or 6540. 6540 was used: it spells
+    "5 " in "M115", matching the comment and the same pattern in LGM004. This is the only word
+    chosen by context.
+  * 6711 (TFDM3 message) prints 4204 in both columns where the similar messages have 4024. It is
+    kept as printed.
+  * Faint or odd comments kept as read: 3715-3717, 4653, 4744/4745 (faint); "XFIR" in the TAG
+    comment; "DLX3" at the end of the DIRM3 comment; "LGP" in the GPEDB comment; "M117 B33" in
+    the DIRM8 comment (ghosted page).
+- Whitespace and comment columns are approximate: tabs were reconstructed from the measured
+  column positions (operator col 8, operand col 16, comments at col 24 or 32 depending on the
+  routine). Some printed blank lines may be missing.
+- maindec-12-d3ad.tx is the listing transcription with addresses and octal (pal.c format);
+  .lst and .bin were made from the .pal by "pal -e".
+
+Text layer (maindec-12-d3ad.pdf):
+- PDF pages 42-159 (listing pages 1 to 87-1, memory map 87-2/87-3, symbol table 87-4/87-5,
+  trailer 87-6) have a new invisible text layer built from this transcription.
+- Many listing pages are dark or ghosted, and tesseract merged rows on them. The listing lines
+  were therefore placed by a new tool (gridlst.py) that finds the printed rows from ink in the
+  address column. Addressed lines are tied to their rows; comment-only lines are placed between
+  them. Page 90 (one line) keeps the normal row matcher.
+- The memory map text was generated from the assembled addresses and matches the printed map.
+  The symbol pages list the 301 symbols in the printed 52-row column order.
+- The page numbers on odd-numbered PDF pages are too faint to read. They were worked out from
+  the readable even pages, since each page is either the next number or the next "-n"
+  continuation. PDF page 47's header is cut off in the scan, so the layer has no header there.
+- PDF pages 1-41 (the write-up) keep the original OCR layer.

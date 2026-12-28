@@ -1,0 +1,86 @@
+MAINDEC-12-D0SA  KF12B AUTOMATIC PRIORITY INTERRUPT OPTION TEST
+==============================================================
+
+Source
+- maindec-12-d0sa.pa is transcribed from the DIAL10 V023 listing
+  (15-SEP-71 01:10) in maindec-12-d0sa-d.pdf. It has 3540 lines.
+- Where things are in the PDF:
+  - PDF pages 1-6 are the program description (portrait); PDF 7-8
+    are description pages scanned sideways.
+  - PAGE 1 to 77 of the listing are PDF pages 9-88. PAGE 50 runs on
+    to 50-1, 50-2 and 50-3 (PDF 59-61). The source ends with "$" on
+    line 3540 (PDF 88).
+  - PDF 89-90 (PAGE 77-1, 77-2) are the bitmap, PDF 91-92 (77-3,
+    77-4) the symbol table, PDF 93 (77-5) the summary ("ERRORS
+    DETECTED: 0", 3K core). PDF 94-101 are the cross reference.
+- The listing has line numbers, so every line of the .pa is the line
+  with the same number in the print, blank lines included. Every page
+  was proofread by hand against the scan.
+- Column layout follows the print: label at column 0, instruction at
+  column 8, operand at column 16. Comments are at column 24 on PAGE
+  1-46 and at column 32 from PAGE 47 on (the stack table on PAGE
+  53-55 keeps column 24).
+- The program switches between PDP-8 and LINC code with PMODE and
+  LMODE. The KF12B IOTs (APION, PJA, RES, SMLV, RMLV, RSTK, SSTK,
+  RVEC, SVEC, MAIN1, MAIN2, ...) are defined with "=" at the start
+  (PAGE 1).
+
+Readings
+- The "!" (inclusive OR) prints like "I": "PJA!0" (line 741),
+  "6000!TSTPJ1+1" (line 878), "2000!T60A". The cross reference lists
+  PJA and TSTPJ1 on these lines, and the assembled words agree.
+- Line 2714 (PAGE 59) reads "/ALL OTHER ROUTINES WAVE A HLT"; the
+  first letter of WAVE is not the H of HLT on the same line. Kept as
+  WAVE.
+- Lines 2812-2813 (PAGE 61): "DCA VECT13" is printed (and assembled)
+  twice.
+- Many comments differ from block to block in small ways (spacing
+  around "=", "8 MODE" for "8-MODE", "STK3P" where STK4P is meant on
+  line 3087, and so on). All are kept as printed.
+
+Typos kept as printed
+- OCCURE (lines 285, 2221, 2926, 2968), INCRIMENT (396, 451, 590),
+  COMPILMENT (1095), SOTRE (1255), INTERRRUPT (1311, 1558, 3403),
+  INNTERRUPT (1512), IMEEDIATELY (1728), MEMRY (2064), TWELVETH
+  (2559), "RESTOR OCCURS" (3010). COMPLIMENT for COMPLEMENT is used
+  throughout.
+
+Handwriting on the scan (not transcribed)
+- PAGE 5: corrections on lines 206-207 ('/AC = 5777' and
+  '/LOC 10 = 5777' changed to 5577) and margin notes (0134) (0136)
+  (0156).
+- PAGE 11: 'LINC' written over '8-MODE' on line 502.
+- PAGE 17: 'FAILED 4 JUL83' and 'DF WAS 0 NOT 3' at line 788.
+- PAGE 19: 'IN LINC MODE' at line 862, a box around lines 883-885,
+  'HANG-UP THUR 16 MAY 74' at lines 892-893.
+- PAGE 28: notes near lines 1224-1241.
+- PAGE 50-1: 'HUNG UP HERE W/AC=... 16 SEPT 74' at line 2288.
+- PAGE 15: the comment on line 691 reaches the edge of the scan and
+  may be cut off.
+
+Assembling
+- Assemble the .pa with "pal -e" (PMODE and LMODE are Omnibus-era
+  names in pal.c). It then has no errors, but 47 words differ from
+  the tape.
+- In LMODE, DIAL assembles an IOT symbol as its low 9 bits: SSTK
+  (6776) gives 0776, RES (6771) gives 0771, and so on. pal.c has no
+  LINC mode, so it keeps the full value.
+- maindec-12-d0sa.pal is the .pa with "&777" added to each IOT name
+  used as an instruction inside LMODE (47 lines; for example
+  "SSTK&777", "PJA&777!0"). Comments are unchanged. Assemble with:
+      pal -e maindec-12-d0sa.pal
+
+Verification
+- All 2706 words assembled from the .pal are identical to the tape
+  maindec-12-d0sa-pb. The assembly puts nothing at any address that
+  the tape does not have.
+- All 348 printed symbols agree with the assembly, name and value,
+  and the assembly defines no symbol that the printed table lacks.
+
+Text layer
+- maindec-12-d0sa-d.pdf has a regenerated text layer on the listing
+  pages, PDF 9-88, and on the symbol table, PDF 91-92. Each line
+  gives the line number, address and word as printed, then the
+  source.
+- PDF 7-102 were scanned sideways; they are now turned to landscape.
+  The description pages 1-6 stay portrait.

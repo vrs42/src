@@ -1,0 +1,74 @@
+DEC-12-AJAA  FOCAL-12  (/FOCL12.37, DIAL10 V003, 11-JAN-71)
+Source: dec-12-ajaa-la.pdf, 110 landscape pages.
+
+Page map
+  pdf 1       title page
+  pdf 2-67    listing PAGE 1-0 .. 1-65, lines 1-3615 (field 0)
+  pdf 68-69   memory map for field 0, printed at the FIELD 1 line
+  pdf 70-87   listing PAGE 1-68 .. 1-85, lines 3616-4502 (field 1)
+  pdf 88-89   memory map for field 1
+  pdf 90-94   symbol table (847 symbols, 52 rows x 4 columns per page)
+  pdf 95-110  cross reference
+  The listing prints 55 rows per page. Rows include the extra address/value
+  rows for multi-word lines such as "0;0;0;0;0;0;0;0".
+
+Files
+  dec-12-ajaa.pa        the listing source exactly as printed, 4502 lines
+  dec-12-ajaa.pal       the .pa with the two changes needed to match the tape
+  dec-12-ajaa-la-d.pdf  the PDF with a regenerated text layer
+
+Verification (pal -e; LINC/PMODE code is in fields 0 and 1)
+  dec-12-ajaa.pa assembles to 4203 words. All of them equal the tape
+  (55370.bd = focal-12.bin) except one:
+    11566  GETCX,   listing shows 0 (value 0000); the tape has 5623.
+           The tape image was saved after this word was set.
+  The tape also holds 1173 words that are not in the listing (the "CRUFT"
+  section of the existing 12-ajaa.pal). That reconstruction came from a .sv
+  file, which has only block granularity, so words that would be unused (0
+  in the memory map) contain leftover data instead.
+  dec-12-ajaa.pal = .pa with GETCX,5623 and with the final "$" replaced by
+  that CRUFT section from 12-ajaa.pal. It assembles to all 5376 words, which
+  equal the tape.
+  Symbols: all 847 printed symbols match the assembler's table. pal.c also
+  defines FADD/FSUB/FMUL/FDIV/FGET/FPUT/FPOW, which are not in the DIAL
+  table.
+  Note: listing.syms (in the dec-12-aja directory) has UTO, an OCR error.
+  The printed table and the code both have UTQ.
+
+Relation to the old 12-ajaa.pal
+  The old 12-ajaa.pal was a disassembly matched to the tape by hand. The new
+  .pa follows the print instead:
+  - symbolic forms where the old file had numbers or equivalents
+    (FGET I X2 instead of 0675; READC, GETSGN, RETURN, FXIT vs FEXT,
+    TAD M100, DCA EXP, TAD CCR, DCA AXOUT, JMS FNEG, ...)
+  - the printed comment text
+  - the printed column layout (operand at col 16 in field-1 code and in the
+    "/********" patch areas)
+  - the printed long names PSCOPOU, PNFEEDS, PLESUBS, XDELETE and PCLKFLG,
+    where the old file had PSCOPO, PNFEED, PLESUB, XDELET and PCLKFLF.
+  - The character table (lines 3757-3819) has no "/ A" style comments in the
+    print.
+
+Printed typos kept as printed
+  CHRACTER (1713), EVAUATION (1048), ROUNDGIN (2273), FINSHED (2361),
+  ARGUEMENT (2020, 2838), ADDDITION (2870), FORST (3555), VAIABLES (4255),
+  ADDIGNS (4479), REFERENBED (3619), UNTILL (644), "2AND" for 2ND
+  (570, 842, 910, 1340, 2666), "IF I X2<0" (1872), "/NUMBER>0??" (2527),
+  "UNDEFINED)" (4492).
+  The old file's typos that the print does not have were corrected:
+  OTHERWIZE, SIGNLE, NORNALIZE, NUNBER, IFOVERFLOW.
+
+Uncertain readings
+  - ':' and ';' print alike, so the old file's choice was kept. '.' and ','
+    at the ends of comments are also hard to tell apart in places.
+  - These lines are hidden by punch holes or cut off and were taken from the
+    old source: the top line of several pages (e.g. 1266, 1321, 1541) and
+    2254-2255 at the bottom of pdf p44. The spacing of 2255 is a guess.
+  - Line 4502 is printed as a smudge. It is taken to be "$".
+
+Text layer
+  Regenerated for the listing pages (pdf 2-67, 70-87) and the symbol table
+  (90-94). The title, memory-map and cross-reference pages keep their
+  original OCR text.
+
+Tape not included (55370.bd / focal-12.bin already exist).

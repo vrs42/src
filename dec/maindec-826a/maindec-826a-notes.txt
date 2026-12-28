@@ -1,0 +1,65 @@
+maindec-826a  -  680 8-Bit Character Exerciser (PDP-8 Maindec 826-A)
+=====================================================================
+
+Source: maindec-826a-d.pdf, listing on PDF pages 7-19 (document pages 5-17).
+The listing is two programs assembled together with PAL III:
+  - Digital-8-35-S-B, 680 8-bit character assembly subroutines (LMH 7-8-65),
+    at 126-144 and 3000-3354, ending in PAUSE;
+  - the exerciser (KFN 10/15/65): interrupt link at 1-4, main test at 1200,
+    8-bit code table at 1400, echo test at 1600, transmit-switches test
+    at 2000.
+
+Result
+------
+maindec-826a.pal assembles with pal.c to the same 528 words as
+maindec-826a-pb (0 differences). All 117 symbols that pal.c lists match
+the printed symbol table. The other 12 printed symbols are labels and
+equates that nothing references, so pal.c does not list them (DCSTST,
+ECHOTS, INRUPT, T8COM4, T8COM7, T8K18, T8SIE, TRANSR, TRASW0, TRAWAT,
+TT8OFF, TTCL). I checked their values by hand against the listing.
+
+maindec-826a.pa  = the source as printed.
+maindec-826a.pal = .pa plus these changes for pal.c:
+  3132  "DCA IZ T8OTK2" -> "DCA I Z T8OTK2". The tape has 3540 (DCA I 140).
+        The printed word looks like 3340, but in this font 3 and 5 are
+        hard to tell apart.
+  2032  "TRAOUT, JMP" -> "JMP .". PAL III assembled the bare JMP as 5232
+        (JMP to itself); pal.c gives 5000. It is a JMS entry word, so its
+        value does not matter when the program runs.
+  2046  "JMP.-1" -> ".-1". PAL III assembled this as 2045 (= .-1). JMP
+        contributed nothing, so the word executes as ISZ 0045, not JMP .-1.
+        That is a bug in the original program; the tape has 2045.
+  T5SIR is not defined anywhere in the listing (it belongs to the 5-bit
+        package), but the printed symbol table gives T5SIR = 3377 and 3351
+        assembles to 3377. The .pal adds "T5SIR=3377" after PAUSE.
+  A "$" is added at the end.
+
+Reading notes
+-------------
+- In this chain-printer font a "T" in the second position of a symbol
+  prints like an underlined "I" (TTI, TTCHAR, TT8BGN...), and "D" often
+  looks like "U". I decided names by the alphabetical order of the
+  symbol table: TTxxx sorts after TRxxx; DCBFLP, DCSTST; NDCOD sorts
+  between LSTCHR and NDEX, so the label at 1535 is NDCOD ("end code"),
+  not NUCOD.
+- The 8 in T8xxx carries an overstrike mark; it is a plain 8 in the
+  symbol table.
+- 1454 (304 /D) is printed out of line on page 13, shifted left.
+  Typed here in its normal place.
+- Some comments are cut off at the right edge of the page (on page 8 the
+  T8SIR header ends with "...IN AC, CH" and "...NORMAL IF"). They are
+  typed as far as they can be read.
+- Some comment typos are kept as printed: /37 at 1303 (the mask is 377),
+  "/9 /9" at 1500-1501 (should be 8, 9), "/0" (zero) at 1436 and 1455
+  for the letter O, "TESTED ALL LINED", "PICK UP CHARATER", "COUTING".
+- The exact spacing and indentation of the original can't be fully
+  recovered: the listing mixes tab and space indentation (several op
+  columns and two or three comment columns). Tabs approximate it.
+- The listing's page breaks are document pages, not assembler page
+  breaks, so there are no form feeds in the .pa.
+
+Text layer
+----------
+maindec-826a-d.pdf has a regenerated text layer on pages 7-19 (listing,
+headers, the doc lines on 7 and 19, and the symbol table). Pages 1-6 and 20
+keep their existing text.

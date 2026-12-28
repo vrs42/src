@@ -1,0 +1,71 @@
+MAINDEC-12-D1AC  PDP-12 EXTENDED MEMORY TEST, VERSION 2
+=======================================================
+
+Source
+- maindec-12-d1ac.pa is transcribed from the PAL10 V141 listing
+  (8-OCT-70 10:32) in maindec-12-d1ac-d.pdf. It has 3049 lines.
+- Where the listing is in the PDF:
+  - PDF pages 1-7 are the program description (portrait). PDF 8 is
+    blank.
+  - PAGE 1 to 57 and 57-1 to 57-18 of the listing: PDF pages 9-83.
+    The source ends with "$" on PDF 83.
+  - PDF 84-85 (57-19, 57-20) are the bitmap and memory map,
+    PDF 86-87 (57-21, 57-22) the symbol table, PDF 88 (57-23) the
+    summary ("ERRORS DETECTED: 0", 8K core).
+- The listing has no line numbers, so the source was rebuilt from the
+  scans. Every page was proofread by hand against the scan, and the
+  code was checked word by word against the tape. The print is faint
+  in places, so the address column was often unreadable; the
+  assembled words settle every value.
+- The program mixes PDP-8 and LINC code. The LINC mnemonics are
+  defined with "=" near the start (PAGE 2); PDP-8 mnemonics are PAL
+  built-ins.
+- Column layout follows the print: label at column 0, instruction at
+  column 8, operand at column 16, comments at column 32 (column 24 on
+  PAGE 2 and for two lines on PAGE 3); equates and full-line comments
+  at column 0.
+- Blank lines: each blank row that can be seen in the print is a
+  blank line; the normal gap under a page header counts as none, and
+  a wider gap as one or more. Blank lines at the bottom of a page
+  cannot be seen.
+- Origins are written as printed, sometimes with a space after "*":
+  "* 000", "* 020", "* 040", "* 200".
+- PAGE 15 uses "DCA RETURN1". PAL10 keeps six characters, so this is
+  RETURN; pal.c does the same.
+
+Things kept as printed
+- PAGE 1: "/I/O PRESET TO PMODE, START 20".
+- PAGE 5: "KRIF, RIF" has the comment "/LMODE NOP", and KLNOP above it
+  has none; the comment seems to belong to KLNOP.
+- PAGE 14: the "/" line above TST09 is overprinted on the next line.
+- Typos: "INTERUPT" (PAGE 12 and 14), "/NO UP;" (PAGE 15),
+  "/RMF FILED" (PAGE 38), "NON-EXISTANT" (PAGE 24, 25, 57-10).
+
+Assembling
+- pal.c treats RELOC and BANK as pseudo-ops (PAL8 style), but this
+  program uses both as ordinary symbols: RELOC is the relocator
+  subroutine at 5261 and BANK the memory-size word at 0066. PAL10
+  V141 did not have these pseudo-ops.
+- maindec-12-d1ac.pal is the .pa with RELOC renamed RELOK and BANK
+  renamed BANQ in the code fields only (10 lines; comments are
+  unchanged). Assemble with:  pal maindec-12-d1ac.pal
+- pal.c reports no errors.
+
+Verification
+- All 2690 assembled words are identical to the tape
+  maindec-12-d1ac-pb. The assembly puts nothing at any address that
+  the tape does not have.
+- All 301 printed symbols agree with the assembly (taking RELOK/BANQ
+  as RELOC/BANK), and the assembly defines no symbol that the printed
+  table lacks. The left column of the symbol table is faint; a few
+  values there (BAK22, EXC12, EXC13, TST21, TST23, TST24, ERRORS) and
+  four elsewhere (SET 0060, XSK 0220, LAUTO 4020, NERROS) were
+  settled from the source and the assembly.
+- The older tape maindec-12-d1ab-pb holds only 250 words (0016-0345)
+  and matches this listing at 4 of them, so it was not used.
+
+Text layer
+- maindec-12-d1ac-d.pdf has a regenerated text layer on the listing
+  pages, PDF 9-83, and on the symbol table, PDF 86-87.
+- PDF 8-88 were scanned sideways; they are now turned to landscape.
+  The description pages 1-7 stay portrait.

@@ -1,0 +1,65 @@
+MAINDEC-08-DHKMA-C  PDP-8/E Extended Memory Data and Checkerboard Test (PAL10 V142A, 13-JAN-76)
+
+Files
+  maindec-08-dhkma-c.pa   source as printed in maindec-08-dhkma-c-d.pdf
+  maindec-08-dhkma-c.pal  same, but assembles with pal.c (the NPAGE macro is expanded, below)
+  maindec-08-dhkma-c.lst/.bin  pal output from the .pal ("pal -l maindec-08-dhkma-c.pal")
+  maindec-08-dhkma-c-d.pdf     the listing PDF with a new text layer (see below)
+
+How it was made
+  Typed from the printed listing (sheets 21-62), page by page. Blocks that are the same
+  in the -D source (dhkma-d.pal) were copied from it and then checked against the print.
+  pal produces exactly the words of maindec-08-dhkma-c-pb: 3387 words, all equal.
+  Use "pal -l": without -l, pal.c prints an "off page" warning for each of the 408
+  references that PAL10 resolved with an automatic page link. They are warnings only;
+  the links are the same as in the binary (the ' marks in the listing).
+  Literal brackets follow the print: [ for page-0 literals, ( for current-page ones.
+  Each was checked against the binary, where the two kinds assemble differently.
+
+  Main differences from -D:
+  - The Classic-8 console package is a different, earlier version (CONSOL=0 call table at
+    66-103, routines at 5000-6162, "DHKMAC  PASS" / "DHKMAC  FAILED" messages).
+    -D uses GETSR/C8CAL calls instead.
+  - Many HLTs are commented out as /*C8*/ and replaced by C8PAUS, C8ERR or C8SWIT calls.
+    Some LOOP routines are moved, with their old origins left as /*C8*/ comments.
+  - APT code: APTIZ/APTIZ1/APTSR/APTOK/APTFL/APTER at 7200-7577. It patches the APTNxx,
+    APTJxx and APTExx locations at run time.
+  - Simpler SFSn/SRSn routines (they work on FS/RS directly, not through a table).
+
+The .pa/.pal difference
+  pal.c has no DEFINE, so in the .pal:
+    line 29-30  DEFINE NPAGE / <JMP I (.+200&7600>   are commented out
+    line 521    NPAGE   becomes   JMP I (.+200&7600  /NPAGE
+
+Points worth knowing
+  - STS3 (line 1668) is printed as "RTR DCA TS" on one line. PAL ORs the three symbols and
+    gets 7036, which is what the binary has. So STS3 never stores TS. This is a bug in -C;
+    -D has RTR and DCA TS on separate lines.
+  - XC8CNTR and MESHANG are 7 letters long. PAL10 uses only the first 6 characters, so
+    XC8CNTR is the same symbol as XC8CNT. pal.c treats them the same way.
+  - Line 2588: the print shows "C8SA,  .  /C8/" with a faint dot in the operand column.
+    No word is generated there (APTIZ1 is at 7200 = C8SA), so the dot is a speck or a
+    faded "=" left over from "C8SA=." in -D. It is transcribed as a label-only line.
+  - CNTVAL is 0 in -C (the print is faint there; the binary confirms 0).
+
+Comments
+  Comments and blank lines follow the print, including its typing errors, for example
+  GALT, INTTERRUPTED, PPINT, ERROSRS, INSTED, MESAGE, AVAILABE, STROE, EITER, CDOE, COFFECT,
+  XC9CKP, "JMP. START1", WAITINGAND, QUESTIONBUT, PRINTEDAND, BYC8OCT.
+  Long comments that the printer cut at the right margin were read from the full-width
+  scan; none had to be guessed.
+  Lines of asterisks were counted on the scan; their lengths vary (63-75 characters).
+  Spacing is the -D style (OP<tab>ARG), except where the print shows an unusual gap, for
+  example "JMP  I XC8CNTR" and labels printed in the opcode column (C8TMP1, C8CKP).
+
+PDF
+  The two-listing sheets (21-62) are split, so the PDF has 108 pages instead of 66.
+  Sheet 39 needed a forced split (its second listing page has only one line).
+  Each printed listing line carries the text of the matching .lst line, placed over it.
+  A few pages have uneven line spacing in the scan (for example PDF page 68). There the
+  invisible text sits up to half a line off, but it is on the right line.
+
+Comment changes
+  comment-changes.txt lists the lines whose code matches -D but whose comment differs
+  (new text, then the -D text). from-dhkma-d.diff is the full diff from the -D source,
+  with whitespace ignored.
