@@ -1,0 +1,64 @@
+DEC-12-YITA (MARK12-0, LINC tape format and verify program for the PDP-12) reconstruction notes
+
+Files
+- dec-12-yita-pa: the source as printed in dec-12-yita-d.pdf.
+- dec-12-yita.pal: the same source for pal.c (TEXT blocks turned into octal words).
+- dec-12-yita-d.pdf: the listing with a new text layer, pages put in listing order.
+- dec-12-yita-pb: binary assembled from dec-12-yita.pal (no original YITA tape is known).
+- dec-12-yitb-pb: the original tape that was filed as dec-12-yita-pb (see below).
+
+The tape in this directory is YITB, not YITA
+- dec-12-yita-pb (and dec-12-yita.bin, which is the same file) is not the YITA binary. All
+  1183 of its words match the YITB assembly, and it holds YITB's BIGTAP code, which YITA
+  does not have. Files.txt lists a dec-12-yitb-pb that is not in the directory, so this
+  file is that tape under the wrong name. It has been renamed dec-12-yitb-pb and the
+  duplicate dec-12-yita.bin dropped. No YITA tape is known, so YITA was checked against
+  the printed octal instead, and dec-12-yita-pb is now the assembly of dec-12-yita.pal.
+
+Verification (against the print, no tape)
+- "pal -e dec-12-yita.pal" assembles 1163 words (4000-6476) with no errors.
+- All 98 symbols agree with the printed table in name and value. In the table the printer's
+  slashed zero and 2 are hard to tell apart; the values for BKBNS (4470) and BLOCK (4400)
+  were settled from the code.
+- The words were compared with the printed octal wherever the code differs from YITB
+  (segment 2, 4016-4177, PDF 12-15). In the five TEXT blocks (DS1, DS2A, DS2B, DS3, DS4) the
+  line on which each word is printed was checked for every word on PDF 31-37. This
+  confirms the character count of every text line, trailing spaces included. The legible
+  words agree.
+- Line numbers run 0000-2426 (octal) and the .pa reproduces them exactly.
+
+Differences from YITB (dec-12-yitb-pa)
+- "/VERSION MARK12-0".
+- DSP1 offers only the LTAPE and PTAPE choices (no BIGTAP, "B 896 STD BLKS") and jumps to
+  a new refresh routine, DSP1R. The BIGTAP routine and its comments are not in YITA, and
+  neither are the PMODE labels PONMAR and PWRTAP. 12 other labels are at different
+  addresses as a result.
+- The WAIT header has no PMODE line.
+- The DS1 text ends at "F  P  129 WORD FORMAT". The frame-1 comments read
+  "/ 2 129 WORD FORMAT".
+- One comment reads "/HAS SOMETHING TYPED?" (YITB: "/WAS ...").
+- Where YITB prints "S0R" (slashed zero) in comments, YITA prints a real backslash:
+  "S\R" (for example "/EXIR S\R GETKBD"). The page-31 comment is "/57:\".
+
+TEXT blocks and pal.c
+- pal.c has no DIAL TEXT, so dec-12-yita.pal replaces each block with its words (two 6-bit
+  characters per word, CR (43) at each line end, last word padded with 00). The text lines
+  are kept as comments. This is the only change from the .pa. The same conversion
+  reproduces all 1183 YITB words from dec-12-yitb-pa.
+- DIAL prints a text word on the line where it reads the character after that word, which
+  is why many words appear one line later than the text they hold.
+
+PDF
+- The scanned pages were out of order: the end of the listing was on original pages 31,
+  32, 36, 35, 33, 34, 37 (by line number). They have been put in listing order, so PDF
+  31-37 now run 2254, 2330, 2335, 2350, 2366, 2377, 2412. PDF 37-39 hold the end of the
+  listing, "0000 ERRORS" and the symbol table.
+- PDF 12-39 have a new text layer placed on the printed rows. The other pages keep the
+  original OCR.
+- PDF 13 has handwritten notes. They are not transcribed. At the top are "SHORT TAPE"
+  parameter values (beginning and final IMS/EMS, words per block, first forward and
+  backward block, total blocks, IMS between blocks). Below is a note dated March 19, '71
+  about a "new version for marking long LINC tapes" (blocks 0-1777 instead of 0-1577):
+  ABS LOC 4524 was 1624, changed to 2024, and 4532 was 1600, changed to 2000. In YITA
+  those addresses are not constants, but in YITB (BIGTAP) 4524 = 1624 and 4532 = 1600. So
+  the note patches the YITB program.
